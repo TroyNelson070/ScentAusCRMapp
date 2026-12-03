@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scent FS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Scent Australia Field Service — Demo</title>
+<style>
+  :root {
+    --green: #1a3c2a;
+    --gold: #c9a227;
+    --cream: #f8f4ec;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --red: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #e8e4dc;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    color: var(--text);
+  }
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100vh;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .status-bar {
+    height: 44px;
+    background: var(--green);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .header {
+    background: var(--green);
+    color: white;
+    padding: 8px 16px 16px;
+    text-align: center;
+  }
+  .header .logo { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+  .header .logo span { color: var(--gold); }
+  .content { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 90px; }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 390px;
+    height: 70px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 100;
+  }
+  .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .nav-item.active { color: var(--green); font-weight: 600; }
+  .nav-item svg { width: 24px; height: 24px; display: block; margin: 0 auto 2px; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .site-name { font-size: 18px; font-weight: 700; }
+  .address { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .clock { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: white; flex-shrink: 0; }
+  .clock.green { background: #2d6a4f; }
+  .clock.red { background: #c0392b; }
+  .btn { background: var(--green); color: white; border: none; border-radius: 12px; padding: 14px; width: 100%; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  .btn.secondary { background: white; color: var(--green); border: 1px solid var(--green); }
+  input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; background: white; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .small-input { width: 70px; text-align: center; }
+  .save-btn { background: var(--green); color: white; border: none; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+  .tabs { display: flex; border-bottom: 1px solid #eee; margin-bottom: 12px; }
+  .tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .tab.active { color: var(--green); font-weight: 600; border-bottom: 2px solid var(--green); }
+  h3 { margin: 12px 0 8px; font-size: 16px; }
+  .contact-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .contact-btns button { flex: 1; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; font-size: 13px; text-align: center; }
+  .cal-day { padding: 10px 0; border-radius: 50%; cursor: pointer; }
+  .cal-day.has-job { background: #2d6a4f; color: white; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>Scent Australia</span></div>
+  <div class="header"><div class="logo">SCENT <span>AUSTRALIA</span></div></div>
+  <div class="content" id="content"><p>Loading demo...</p></div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showScreen('schedule')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10z"/></svg><div>Schedule</div></div>
+    <div class="nav-item" onclick="showScreen('sites')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg><div>Sites</div></div>
+    <div class="nav-item" onclick="showScreen('notifications')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><div>Notifications</div></div>
+    <div class="nav-item" onclick="showScreen('profile')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><div>Profile</div></div>
+  </div>
+</div>
+
+<script>
+var sites = [
+  { id: 1, name: "Funlab - Archie Brothers", address: "Level 2, Crown Melbourne, 8 Whiteman Street, Southbank VIC 3006", days: 3, overdue: false, status: "Scheduled", frequency: 30 },
+  { id: 2, name: "Bondi Beach Store", address: "123 Campbell Parade, Bondi Beach NSW 2026", days: 2, overdue: true, status: "Scheduled", frequency: 60 },
+  { id: 3, name: "Crown Melbourne", address: "8 Whiteman Street, Southbank VIC 3006", days: 6, overdue: false, status: "Completed", frequency: 30 },
+  { id: 4, name: "South Melbourne Office", address: "123 Funlab Avenue, South Melbourne VIC 3205", days: 1, overdue: false, status: "Scheduled", frequency: 90 },
+  { id: 5, name: "Sydney Harbour Hotel", address: "1 Circular Quay, Sydney NSW 2000", days: 12, overdue: false, status: "Scheduled", frequency: 30 },
+  { id: 6, name: "Melbourne Airport Lounge", address: "Terminal 2, Melbourne Airport VIC 3045", days: 4, overdue: true, status: "Cannot Complete", frequency: 60 },
+  { id: 7, name: "Perth CBD Tower", address: "100 St Georges Terrace, Perth WA 6000", days: 8, overdue: false, status: "Scheduled", frequency: 30 },
+  { id: 8, name: "Brisbane Riverfront", address: "1 Eagle Street, Brisbane QLD 4000", days: 15, overdue: false, status: "Scheduled", frequency: 90 }
+];
+
+var schedule = { 3: [1, 2, 5], 5: [3, 7], 8: [4, 6], 12: [1, 8], 15: [2, 5, 7], 18: [3, 6], 22: [4, 8], 25: [1, 2, 7] };
+
+var currentScreen = "schedule";
+var currentSite = null;
+var currentTab = "overview";
+var currentDay = 3;
+
+function showScreen(screen) {
+  currentScreen = screen;
+  var items = document.querySelectorAll(".nav-item");
+  var names = ["schedule","sites","notifications","profile"];
+  for (var i = 0; i < items.length; i++) {
+    items[i].classList.toggle("active", names[i] === screen);
+  }
+  render();
+}
+
+function openSite(id) {
+  for (var i = 0; i < sites.length; i++) {
+    if (sites[i].id === id) { currentSite = sites[i]; break; }
+  }
+  currentScreen = "site";
+  currentTab = "overview";
+  render();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+  render();
+}
+
+function showDayList(day) {
+  currentDay = day;
+  currentScreen = "daylist";
+  render();
+}
+
+function clockClass(overdue) {
+  return overdue ? "clock red" : "clock green";
+}
+
+function render() {
+  var el = document.getElementById("content");
+  if (!el) return;
+
+  if (currentScreen === "schedule") {
+    var daysHtml = "";
+    for (var day = 1; day <= 31; day++) {
+      var hasJob = schedule[day] && schedule[day].length > 0;
+      daysHtml += '<div class="cal-day ' + (hasJob ? 'has-job' : '') + '" onclick="showDayList(' + day + ')">' + day + '</div>';
+    }
+    el.innerHTML = '<h3>December 2026</h3><div class="card" style="text-align:center; padding:20px;"><div class="calendar-grid"><div style="font-weight:600">S</div><div style="font-weight:600">M</div><div style="font-weight:600">T</div><div style="font-weight:600">W</div><div style="font-weight:600">T</div><div style="font-weight:600">F</div><div style="font-weight:600">S</div>' + daysHtml + '</div></div><p style="text-align:center; color:#6b6b6b; font-size:13px;">Tap a highlighted day to see jobs</p>';
+  } else if (currentScreen === "daylist") {
+    var ids = schedule[currentDay] || [];
+    var daySites = [];
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = 0; j < sites.length; j++) {
+        if (sites[j].id === ids[i]) daySites.push(sites[j]);
+      }
+    }
+    var listHtml = daySites.length === 0 ? '<div class="card">No jobs scheduled</div>' : '';
+    for (var k = 0; k < daySites.length; k++) {
+      var s = daySites[k];
+      listHtml += '<div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="openSite(' + s.id + ')"><div><div class="site-name">' + s.name + '</div><div class="address">' + s.address + '</div></div><div class="' + clockClass(s.overdue) + '">' + s.days + '</div></div>';
+    }
+    el.innerHTML = '<div style="display:flex; align-items:center; margin-bottom:12px;"><button onclick="showScreen(\'schedule\')" style="background:none; border:none; font-size:20px; margin-right:8px; cursor:pointer;">←</button><h3>' + currentDay + ' December 2026</h3></div>' + listHtml;
+  } else if (currentScreen === "site" && currentSite) {
+    el.innerHTML = '<div style="display:flex; align-items:center; margin-bottom:8px;"><button onclick="showScreen(\'schedule\')" style="background:none; border:none; font-size:20px; margin-right:8px; cursor:pointer;">←</button><div class="site-name">' + currentSite.name + '</div></div><div class="tabs"><div class="tab ' + (currentTab==="overview"?"active":"") + '" onclick="setTab(\'overview\')">Overview</div><div class="tab ' + (currentTab==="assets"?"active":"") + '" onclick="setTab(\'assets\')">Assets</div><div class="tab ' + (currentTab==="feed"?"active":"") + '" onclick="setTab(\'feed\')">Feed</div><div class="tab ' + (currentTab==="reports"?"active":"") + '" onclick="setTab(\'reports\')">Reports</div></div>' + renderSiteTab();
+  } else if (currentScreen === "sites") {
+    var html = '<h3>All Sites</h3>';
+    for (var i = 0; i < sites.length; i++) {
+      html += '<div class="card" onclick="openSite(' + sites[i].id + ')" style="cursor:pointer;"><div class="site-name">' + sites[i].name + '</div><div class="address">' + sites[i].address + '</div></div>';
+    }
+    el.innerHTML = html;
+  } else if (currentScreen === "notifications") {
+    el.innerHTML = '<h3>Notifications</h3><div class="card">No new notifications</div>';
+  } else if (currentScreen === "profile") {
+    el.innerHTML = '<h3>Profile</h3><div class="card"><p>Tech User</p><p style="color:#6b6b6b;">Field Technician</p></div>';
+  }
+}
+
+function renderSiteTab() {
+  if (!currentSite) return "";
+  if (currentTab === "overview") {
+    return '<div class="card"><div class="row" style="justify-content:space-between;"><span>Status</span><select><option>' + currentSite.status + '</option><option>Scheduled</option><option>Cannot Complete</option><option>Completed</option></select></div><div class="address" style="margin:8px 0;">' + currentSite.address + '</div><button class="btn secondary">Open in Maps</button></div><div class="card"><strong>Rhea Pickering</strong> — Venue Manager<div class="contact-btns"><button class="btn secondary">Call</button><button class="btn secondary">Message</button><button class="btn secondary">Email</button></div></div><div class="card"><div class="row" style="justify-content:space-between;"><span>Service frequency</span><strong>' + currentSite.frequency + ' days</strong></div><div class="row" style="justify-content:flex-end; margin-top:12px;"><div class="' + clockClass(currentSite.overdue) + '">' + currentSite.days + '</div></div></div><div class="card"><label>Add Notes</label><textarea rows="2" placeholder="Sticky notes..."></textarea></div><div class="card"><label>Important Info</label><textarea rows="3">Get a B3 mech key from security on arrival. James is on leave until 12/3.</textarea><button class="save-btn" style="margin-top:8px;">Save</button></div><button class="btn">Create Service Report - client copy</button>';
+  } else if (currentTab === "assets") {
+    return '<div class="card"><div class="site-name">ScentPro 700ml</div><div class="row"><input class="small-input" value="front door" style="flex:1;"><button class="save-btn">Save</button></div><p style="color:#6b6b6b; font-size:13px; margin:8px 0;">Scent used: Tuberose Vanille</p><div class="row"><span>On</span><input class="small-input" value="10"><button class="save-btn">Save</button><span>Off</span><input class="small-input" value="30"><button class="save-btn">Save</button><strong>25%</strong></div><div class="row"><span>Hours/week</span><input class="small-input" value="35"><button class="save-btn">Save</button></div><p style="margin-top:8px;">Estimated usage: —</p><p>PIN: **** <button class="save-btn" style="margin-left:8px;">Change PIN</button></p><button class="btn secondary" style="margin-top:12px;">Take / Upload Photo</button></div><div class="card"><label>Service Notes</label><textarea rows="3" maxlength="200" placeholder="200 character notes..."></textarea><button class="btn" style="margin-top:12px;">Create INTERNAL service report</button></div>';
+  } else if (currentTab === "feed") {
+    return '<div class="card"><strong>Tech</strong> · 2 days ago<br>Replaced scent, adjusted strength to 25%.</div><div class="card"><strong>Admin</strong> · 5 days ago<br>Client requested stronger scent in lobby.</div><div class="card">Photo uploaded</div>';
+  } else if (currentTab === "reports") {
+    return '<div class="card"><strong>Internal Report</strong><br><span style="color:#6b6b6b;">3 Dec 2026 · Tech</span><button class="btn secondary" style="margin-top:8px;">Download PDF</button></div><div class="card"><strong>Client Report</strong><br><span style="color:#6b6b6b;">28 Nov 2026 · Tech</span><button class="btn secondary" style="margin-top:8px;">Download PDF</button></div>';
+  }
+  return "";
+}
+
+showScreen("schedule");
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(function(){});
+}
+</script>
+</body>
+</html>
